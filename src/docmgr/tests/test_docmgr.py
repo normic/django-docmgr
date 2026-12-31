@@ -14,11 +14,18 @@ try:
 except ImportError:
     DRF_INSTALLED = False
 
-from docmgr.models import get_upload_path
+from docmgr.models import Document, get_upload_path
 from docmgr import views as doc_views
 
 
 class UploadPathTests(TestCase):
+    def test_filename_without_extension(self):
+        field = Document._meta.get_field("docfile")
+        for filename, expected in (("My Report", "my-report"), ("报告", "报告"), ("!!!", "file")):
+            with self.subTest(filename=filename):
+                result = field.generate_filename(Document(), filename)
+                self.assertEqual(os.path.basename(result), expected)
+
     def test_year_structure_and_slugging(self):
         with patch("docmgr.models.timezone.now", return_value=datetime(2025, 9, 18, 12, 0, 0)):
             with patch("docmgr.models.UPLOAD_STRUCTURE", "year"):

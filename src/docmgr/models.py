@@ -5,8 +5,8 @@ from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.core.files.storage import FileSystemStorage
 from django.db import models
-from django.template.defaultfilters import slugify
 from django.utils import timezone
+from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 
 from .app_settings import UPLOAD_PATH, UPLOAD_STRUCTURE
@@ -26,11 +26,11 @@ def get_upload_path(instance, filename):
     # Split filename into name and extension (if any)
     fname, dot, extension = filename.rpartition(".")
     base = fname if fname else filename  # when no dot present, rpartition returns ('', '', filename)
-    slugged_filename = slugify(base)
-    if extension:
-        slugged = f"{slugged_filename}.{extension}"
-    else:
-        slugged = slugged_filename
+    slugged = slugify(base)
+    if dot and extension:
+        slugged = f"{slugged}.{extension}"
+    elif not dot and filename and not slugged:
+        slugged = slugify(base, allow_unicode=True) or "file"
 
     structure_key = str(UPLOAD_STRUCTURE).lower() if UPLOAD_STRUCTURE is not None else "year"
     now = timezone.now()
